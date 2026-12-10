@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3b5bdb">
+<meta name="description" content="Тренажёр по теории тестирования и автоматизации на Java: изучение, флешкарточки, задания из собеседований.">
+<title>QA-тренажёр — тестирование и Java-автоматизация</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1c2230; --mut:#5b6577; --line:#e2e6ee;
+  --acc:#3b5bdb; --acc2:#2f4bb0; --ok:#2f9e44; --okbg:#e6f4ea; --no:#e03131; --nobg:#fdecec;
+  --code-bg:#f0f2f6; --shadow:0 1px 3px rgba(16,24,40,.08);
+}
+[data-theme="dark"]{
+  --bg:#11141c; --card:#1a2130; --ink:#c9d4e8; --mut:#8b96ab; --line:#2c3648;
+  --acc:#818cf8; --acc2:#a5b4fc; --ok:#4ade80; --okbg:#14331f; --no:#f87171; --nobg:#3a1f22;
+  --code-bg:#141927; --shadow:0 1px 3px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.55; overflow-wrap:break-word;
+}
+header{
+  position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:10px;
+  padding:10px 16px; background:var(--card); border-bottom:1px solid var(--line);
+}
+.brand{font-weight:700; font-size:1.05rem; background:none; border:none; color:var(--acc); cursor:pointer; padding:6px 8px; border-radius:8px}
+.brand:hover{background:var(--code-bg)}
+#crumb{color:var(--mut); font-size:.9rem; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.iconbtn{background:none; border:1px solid var(--line); color:var(--ink); border-radius:8px; padding:8px 12px; cursor:pointer; font-size:.9rem; min-height:44px}
+.iconbtn:hover{border-color:var(--acc)}
+main{max-width:960px; margin:0 auto; padding:20px 16px 60px}
+h1{font-size:1.5rem; margin:0 0 4px}
+h2{font-size:1.2rem; margin:22px 0 10px}
+.sub{color:var(--mut); margin:0 0 18px}
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px}
+.tile{
+  background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px;
+  box-shadow:var(--shadow); cursor:pointer; text-align:left; width:100%; min-height:44px;
+  display:flex; flex-direction:column; gap:6px; transition:border-color .15s;
+}
+.tile:hover{border-color:var(--acc)}
+.tile .t-title{font-weight:600}
+.tile .t-sub{color:var(--mut); font-size:.85rem}
+.tile .badge{align-self:flex-start; font-size:.75rem; padding:2px 8px; border-radius:999px; background:var(--code-bg); color:var(--mut)}
+.tile.done{border-color:var(--ok)}
+.statsbar{display:flex; flex-wrap:wrap; gap:10px; margin:0 0 20px}
+.stat{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-size:.9rem}
+.stat b{display:block; font-size:1.2rem; color:var(--acc)}
+.search{width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); font-size:1rem; margin-bottom:18px}
+.section-head{display:flex; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap}
+.back{background:none; border:1px solid var(--line); border-radius:8px; padding:8px 14px; cursor:pointer; color:var(--ink); min-height:44px}
+.back:hover{border-color:var(--acc)}
+.toc{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin-bottom:18px}
+.toc summary{cursor:pointer; font-weight:600}
+.toc a{color:var(--acc); text-decoration:none; display:block; padding:3px 0; font-size:.9rem}
+.toc a.l3{padding-left:16px; color:var(--mut)}
+.content{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px 22px}
+.content h2{border-bottom:1px solid var(--line); padding-bottom:6px}
+.content pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px; padding:12px 14px; overflow-x:auto; font-size:.85rem}
+.content code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.88em}
+.content p code{background:var(--code-bg); padding:1px 5px; border-radius:5px}
+.content table{border-collapse:collapse; width:100%; margin:12px 0; font-size:.9rem; display:block; overflow-x:auto}
+.content th,.content td{border:1px solid var(--line); padding:8px 10px; text-align:left}
+.content th{background:var(--code-bg)}
+.content blockquote{margin:12px 0; padding:8px 14px; border-left:3px solid var(--acc); background:var(--code-bg); border-radius:0 8px 8px 0; color:var(--mut)}
+.content a{color:var(--acc)}
+.markbtn{margin-top:18px; width:100%; padding:12px; border:none; border-radius:10px; background:var(--acc); color:#fff; font-size:1rem; cursor:pointer; min-height:44px}
+.markbtn.done{background:var(--ok)}
+.task{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:14px}
+.task h3{margin:0 0 10px; font-size:1.05rem}
+.task .cond{margin-bottom:10px}
+.solbtn{background:none; border:1px solid var(--acc); color:var(--acc); border-radius:8px; padding:8px 14px; cursor:pointer; min-height:44px}
+.solbtn:hover{background:var(--code-bg)}
+.sol{margin-top:12px; border-top:1px solid var(--line); padding-top:12px}
+.review-top{display:flex; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap}
+.progress{flex:1; height:8px; background:var(--code-bg); border-radius:999px; overflow:hidden; min-width:120px}
+.progress i{display:block; height:100%; background:var(--acc); width:0}
+.card-q{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:22px; box-shadow:var(--shadow)}
+.card-q .qid{color:var(--mut); font-size:.8rem; margin-bottom:8px}
+.card-q .qtext{font-size:1.15rem; font-weight:600}
+.card-a{margin-top:16px; padding-top:16px; border-top:1px dashed var(--line)}
+.review-actions{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap}
+.btn{flex:1; min-width:120px; padding:12px 16px; border:none; border-radius:10px; font-size:1rem; cursor:pointer; min-height:44px}
+.btn-ok{background:var(--okbg); color:var(--ok); border:1px solid var(--ok)}
+.btn-no{background:var(--nobg); color:var(--no); border:1px solid var(--no)}
+.btn-acc{background:var(--acc); color:#fff}
+.endbox{text-align:center; padding:30px 10px}
+.endbox .big{font-size:2rem; margin-bottom:8px}
+.danger{background:none; border:1px solid var(--no); color:var(--no); border-radius:8px; padding:8px 14px; cursor:pointer; min-height:44px; margin-top:24px}
+.empty{color:var(--mut); text-align:center; padding:40px 0}
+@media (max-width:640px){
+  .grid{grid-template-columns:1fr}
+  main{padding:16px 12px 40px}
+  .content{padding:16px}
+  .btn{min-width:100%}
+}
+@media (max-width:380px){
+  header{padding:8px 10px}
+  .brand{font-size:.95rem}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <button class="brand" id="homeBtn" data-a="home">QA-тренажёр</button>
+  <span id="crumb"></span>
+  <button class="iconbtn" id="themeBtn" aria-label="Переключить тему"></button>
+</header>
+<main id="app"></main>
+<script>
+const DATA = /*__DATA__*/;
+(function(){
+  'use strict';
+  const $app=document.getElementById('app');
+  const $crumb=document.getElementById('crumb');
+  const $themeBtn=document.getElementById('themeBtn');
+
+  function load(key,def){try{const v=JSON.parse(localStorage.getItem(key));return v==null?def:v;}catch(e){return def;}}
+  function save(key,val){try{localStorage.setItem(key,JSON.stringify(val));}catch(e){}}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+  let trainer=load('qaTrainer.v1',{read:{},known:{},errors:[]});
+  let stats=load('qaStats.v1',{streak:{count:0,last:''},correct:0,wrong:0,sessions:0});
+  let theme=load('qaTheme',null);
+
+  function applyTheme(){
+    const t=theme||(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+    document.documentElement.setAttribute('data-theme',t);
+    $themeBtn.textContent=t==='dark'?'☀️ Светлая':'🌙 Тёмная';
+  }
+  function toggleTheme(){
+    const cur=document.documentElement.getAttribute('data-theme');
+    theme=cur==='dark'?'light':'dark';
+    save('qaTheme',theme); applyTheme();
+  }
+
+  function touchStreak(){
+    const today=new Date().toISOString().slice(0,10);
+    const s=stats.streak||{count:0,last:''};
+    if(s.last===today)return;
+    const y=new Date(Date.now()-86400000).toISOString().slice(0,10);
+    stats.streak={count:(s.last===y?s.count+1:1),last:today};
+    save('qaStats.v1',stats);
+  }
+
+  let view={name:'home'};
+  let review=null;
+  let openSols={};
+
+  function cardById(id){return DATA.cards.find(c=>c.id===id);}
+  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function buildDeck(spec){
+    if(spec==='errors')return trainer.errors.map(cardById).filter(Boolean).map(c=>({id:c.id,q:c.q,a:c.a}));
+    if(spec==='mix')return shuffle(DATA.cards.slice()).map(c=>({id:c.id,q:c.q,a:c.a}));
+    if(spec==='D'||spec==='blitz')return DATA.blitz.map((b,i)=>({id:'blitz-'+i,q:b.term,a:b.def}));
+    return DATA.cards.filter(c=>c.block===spec).map(c=>({id:c.id,q:c.q,a:c.a}));
+  }
+
+  function go(name,opts){view=Object.assign({name},opts||{});review=null;render();window.scrollTo(0,0);}
+
+  function renderHome(){
+    $crumb.textContent='';
+    const readCount=Object.keys(trainer.read).filter(k=>trainer.read[k]).length;
+    const knownCount=Object.keys(trainer.known).filter(k=>trainer.known[k]).length;
+    const errCount=trainer.errors.length;
+    const streak=stats.streak.count;
+    let h='<div class="statsbar">'
+      +'<div class="stat"><b>'+streak+'</b>серия дней</div>'
+      +'<div class="stat"><b>'+readCount+'/'+DATA.sections.length+'</b>разделов изучено</div>'
+      +'<div class="stat"><b>'+knownCount+'/'+DATA.cards.length+'</b>карточек выучено</div>'
+      +'<div class="stat"><b>'+errCount+'</b>ошибок в банке</div>'
+      +'</div>';
+    h+='<input class="search" id="q" placeholder="Поиск по разделам и темам…" type="search">';
+    h+='<h2>Изучение</h2><div class="grid" id="secGrid">';
+    DATA.sections.forEach(s=>{
+      const done=trainer.read[s.id];
+      h+='<button class="tile'+(done?' done':'')+'" data-a="read" data-id="'+s.id+'" data-search="'+esc((s.title+' '+s.id).toLowerCase())+'">'
+        +'<span class="t-title">'+esc(s.title)+'</span>'
+        +'<span class="t-sub">материал для чтения'+(done?' — изучено ✓':'')+'</span>'
+        +'</button>';
+    });
+    h+='</div><h2>Повторение (карточки)</h2><div class="grid" id="deckGrid">';
+    DATA.blocks.forEach(b=>{
+      if(b.id==='D')return; // блиц — отдельная плитка ниже
+      const n=DATA.cards.filter(c=>c.block===b.id).length;
+      h+='<button class="tile" data-a="review" data-deck="'+b.id+'" data-search="'+esc(b.title.toLowerCase())+'">'
+        +'<span class="t-title">Блок '+b.id+'. '+esc(b.title)+'</span>'
+        +'<span class="t-sub">'+n+' карточек</span><span class="badge">флешкарточки</span></button>';
+    });
+    h+='<button class="tile" data-a="review" data-deck="mix" data-search="случайный микс"><span class="t-title">Случайный микс</span><span class="t-sub">все '+DATA.cards.length+' карточек вперемешку</span><span class="badge">режим</span></button>';
+    h+='<button class="tile" data-a="review" data-deck="blitz" data-search="блиц глоссарий"><span class="t-title">Блиц-глоссарий</span><span class="t-sub">'+DATA.blitz.length+' терминов</span><span class="badge">термин → определение</span></button>';
+    h+='<button class="tile" data-a="review" data-deck="errors" data-search="отработать ошибки"><span class="t-title">Отработать ошибки</span><span class="t-sub">'+errCount+' карточек из банка ошибок</span><span class="badge">'+(errCount?'повтор':'пусто')+'</span></button>';
+    h+='<button class="tile" data-a="tasks" data-search="задания собеседований"><span class="t-title">Задания из собеседований</span><span class="t-sub">'+DATA.tasks.length+' заданий с решениями</span><span class="badge">практика</span></button>';
+    h+='</div>';
+    h+='<button class="danger" data-a="reset">Сбросить весь прогресс</button>';
+    $app.innerHTML=h;
+  }
+
+  function renderRead(id){
+    const s=DATA.sections.find(x=>x.id===id);
+    if(!s){go('home');return;}
+    $crumb.textContent=s.title;
+    let h='<div class="section-head"><button class="back" data-a="home">← Назад</button><h1>'+esc(s.title)+'</h1></div>';
+    if(s.toc&&s.toc.length){
+      h+='<details class="toc"'+(view.tocOpen?' open':'')+'><summary>Содержание</summary>';
+      s.toc.forEach(t=>{h+='<a class="'+(t.level===3?'l3':'')+'" href="#'+t.id+'">'+esc(t.text)+'</a>';});
+      h+='</details>';
+    }
+    h+='<div class="content">'+s.html+'</div>';
+    const done=!!trainer.read[id];
+    h+='<button class="markbtn'+(done?' done':'')+'" data-a="markread" data-id="'+id+'">'+(done?'✓ Изучено (нажмите, чтобы снять)':'Отметить как изученное')+'</button>';
+    $app.innerHTML=h;
+  }
+
+  function renderTasks(){
+    $crumb.textContent='Задания';
+    let h='<div class="section-head"><button class="back" data-a="home">← Назад</button><h1>Задания из собеседований</h1></div>';
+    h+='<p class="sub">Прочитайте условие, попробуйте решить сами, затем откройте решение.</p>';
+    DATA.tasks.forEach((t,i)=>{
+      h+='<div class="task"><h3>'+esc(t.title)+'</h3><div class="cond">'+t.conditionHtml+'</div>';
+      if(t.solutionHtml){
+        const open=!!openSols[i];
+        h+='<button class="solbtn" data-a="sol" data-i="'+i+'">'+(open?'Скрыть решение':'Показать решение')+'</button>';
+        if(open)h+='<div class="sol">'+t.solutionHtml+'</div>';
+      }
+      h+='</div>';
+    });
+    $app.innerHTML=h;
+  }
+
+  function renderReview(){
+    const deck=review.deck, idx=review.idx;
+    if(idx>=deck.length){renderEnd();return;}
+    const c=deck[idx];
+    $crumb.textContent=review.title;
+    const pct=Math.round(idx/deck.length*100);
+    let h='<div class="review-top"><button class="back" data-a="home">← Назад</button>'
+      +'<div class="progress"><i style="width:'+pct+'%"></i></div>'
+      +'<span class="sub" style="margin:0">'+(idx+1)+'/'+deck.length+'</span></div>';
+    h+='<div class="card-q"><div class="qid">'+esc(c.id)+'</div><div class="qtext">'+esc(c.q)+'</div>';
+    if(review.revealed){
+      h+='<div class="card-a">'+c.a+'</div>';
+      h+='<div class="review-actions">'
+        +'<button class="btn btn-ok" data-a="know">✓ Знаю</button>'
+        +'<button class="btn btn-no" data-a="dontknow">✗ Не знаю</button></div>';
+    }else{
+      h+='<div class="review-actions"><button class="btn btn-acc" data-a="reveal">Показать ответ</button></div>';
+    }
+    h+='</div>';
+    $app.innerHTML=h;
+  }
+
+  function renderEnd(){
+    $crumb.textContent=review.title;
+    const fixed=review.fixedCount, total=review.deck.length;
+    let h='<div class="endbox"><div class="big">Готово!</div>'
+      +'<p class="sub">Пройдено карточек: '+total+'. Из банка ошибок убрано: '+fixed+'.</p>'
+      +'<div class="review-actions" style="max-width:400px;margin:0 auto">'
+      +'<button class="btn btn-acc" data-a="restart">Пройти ещё раз</button>'
+      +'<button class="btn" data-a="home">На главную</button></div></div>';
+    $app.innerHTML=h;
+  }
+
+  function render(){
+    if(view.name==='read')renderRead(view.id);
+    else if(view.name==='tasks')renderTasks();
+    else if(view.name==='review')renderReview();
+    else renderHome();
+  }
+
+  function startReview(deckSpec){
+    touchStreak();
+    stats.sessions++; save('qaStats.v1',stats);
+    const deck=buildDeck(deckSpec);
+    if(!deck.length){
+      $crumb.textContent='Ошибки';
+      $app.innerHTML='<div class="section-head"><button class="back" data-a="home">← Назад</button><h1>Банк ошибок</h1></div><div class="empty">Ошибок нет — все карточки выучены. 🎉</div>';
+      view={name:'empty'}; return;
+    }
+    const titles={A:'Блок A. Теория',B:'Блок B. Java',C:'Блок C. Поведенческие',D:'Блиц',mix:'Случайный микс',errors:'Отработка ошибок',blitz:'Блиц-глоссарий'};
+    review={deck,idx:0,revealed:false,title:titles[deckSpec]||deckSpec,deckSpec,fixedCount:0};
+    view={name:'review'}; render();
+  }
+
+  $app.addEventListener('click',function(e){
+    const el=e.target.closest('[data-a]');
+    if(!el)return;
+    const a=el.getAttribute('data-a');
+    if(a==='home'){go('home');}
+    else if(a==='read'){go('read',{id:el.getAttribute('data-id')});}
+    else if(a==='tasks'){go('tasks');}
+    else if(a==='review'){startReview(el.getAttribute('data-deck'));}
+    else if(a==='reveal'){review.revealed=true;render();}
+    else if(a==='know'){
+      const c=review.deck[review.idx];
+      trainer.known[c.id]=true;
+      trainer.errors=trainer.errors.filter(x=>x!==c.id);
+      stats.correct++; save('qaTrainer.v1',trainer); save('qaStats.v1',stats);
+      review.idx++; review.revealed=false; render();
+    }
+    else if(a==='dontknow'){
+      const c=review.deck[review.idx];
+      if(trainer.errors.indexOf(c.id)===-1){trainer.errors.push(c.id);review.fixedCount++;}
+      delete trainer.known[c.id];
+      stats.wrong++; save('qaTrainer.v1',trainer); save('qaStats.v1',stats);
+      review.idx++; review.revealed=false; render();
+    }
+    else if(a==='restart'){startReview(review.deckSpec||'mix');}
+    else if(a==='sol'){const i=el.getAttribute('data-i');openSols[i]=!openSols[i];renderTasks();}
+    else if(a==='markread'){
+      const id=el.getAttribute('data-id');
+      trainer.read[id]=!trainer.read[id]; save('qaTrainer.v1',trainer); renderRead(id);
+    }
+    else if(a==='reset'){
+      if(confirm('Сбросить весь прогресс (изученное, карточки, ошибки, серию)?')){
+        trainer={read:{},known:{},errors:[]};
+        stats={streak:{count:0,last:''},correct:0,wrong:0,sessions:0};
+        save('qaTrainer.v1',trainer); save('qaStats.v1',stats); go('home');
+      }
+    }
+  });
+
+  document.getElementById('homeBtn').addEventListener('click',function(){go('home');});
+  $themeBtn.addEventListener('click',toggleTheme);
+
+  // Поиск на главной: фильтрует плитки по data-search
+  $app.addEventListener('input',function(e){
+    if(e.target.id!=='q')return;
+    const q=e.target.value.trim().toLowerCase();
+    document.querySelectorAll('[data-search]').forEach(el=>{
+      el.style.display=(!q||el.getAttribute('data-search').indexOf(q)!==-1)?'':'none';
+    });
+  });
+
+  applyTheme();
+  render();
+})();
+</script>
+</body>
+</html>
