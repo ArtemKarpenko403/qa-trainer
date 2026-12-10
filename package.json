@@ -1,0 +1,12 @@
+{
+  "name": "qa-trainer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Тренажёр по теории тестирования и автоматизации на Java (single-file сайт из базы знаний doc)",
+  "scripts": {
+    "build": "node tools/build.js"
+  },
+  "devDependencies": {
+    "marked": "^12.0.0"
+  }
+}
