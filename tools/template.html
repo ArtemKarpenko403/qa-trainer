@@ -77,6 +77,23 @@ h2{font-size:1.2rem; margin:22px 0 10px}
 .solbtn{background:none; border:1px solid var(--acc); color:var(--acc); border-radius:8px; padding:8px 14px; cursor:pointer; min-height:44px}
 .solbtn:hover{background:var(--code-bg)}
 .sol{margin-top:12px; border-top:1px solid var(--line); padding-top:12px}
+.pam{background:var(--card); border:1px solid var(--line); border-radius:12px; margin-bottom:12px; overflow:hidden}
+.pam summary{cursor:pointer; padding:14px 18px; font-weight:600; list-style:none}
+.pam summary::-webkit-details-marker{display:none}
+.pam summary::before{content:'▸'; color:var(--acc); margin-right:8px}
+.pam[open] summary::before{content:'▾'}
+.pam[open] summary{border-bottom:1px solid var(--line)}
+.pam summary:hover{color:var(--acc)}
+.pam-body{padding:14px 18px}
+.pam-body p{margin:8px 0}
+.pam-body ul,.pam-body ol{margin:8px 0; padding-left:22px}
+.pam-body li{margin:5px 0}
+.pam-body strong{color:var(--ink)}
+.pam-body code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.88em; background:var(--code-bg); padding:1px 5px; border-radius:5px}
+.pam-body pre{background:var(--code-bg); border:1px solid var(--line); border-radius:8px; padding:12px 14px; overflow-x:auto; font-size:.85rem}
+.pam-body table{border-collapse:collapse; width:100%; margin:12px 0; font-size:.9rem; display:block; overflow-x:auto}
+.pam-body th,.pam-body td{border:1px solid var(--line); padding:8px 10px; text-align:left}
+.pam-body th{background:var(--code-bg)}
 .review-top{display:flex; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap}
 .progress{flex:1; height:8px; background:var(--code-bg); border-radius:999px; overflow:hidden; min-width:120px}
 .progress i{display:block; height:100%; background:var(--acc); width:0}
@@ -198,6 +215,9 @@ const DATA = /*__DATA__*/;
     h+='<button class="tile" data-a="review" data-deck="errors" data-search="отработать ошибки"><span class="t-title">Отработать ошибки</span><span class="t-sub">'+errCount+' карточек из банка ошибок</span><span class="badge">'+(errCount?'повтор':'пусто')+'</span></button>';
     h+='<button class="tile" data-a="tasks" data-search="задания собеседований"><span class="t-title">Задания из собеседований</span><span class="t-sub">'+DATA.tasks.length+' заданий с решениями</span><span class="badge">практика</span></button>';
     h+='</div>';
+    h+='<h2>Памятки</h2><div class="grid">';
+    h+='<button class="tile" data-a="pamyatki" data-search="памятки краткий конспект шпаргалка освежить"><span class="t-title">Памятки по темам</span><span class="t-sub">Краткий конспект ключевых знаний — '+DATA.pamyatki.length+' тем для быстрого освежения</span><span class="badge">шпаргалка</span></button>';
+    h+='</div>';
     h+='<button class="danger" data-a="reset">Сбросить весь прогресс</button>';
     $app.innerHTML=h;
   }
@@ -230,6 +250,16 @@ const DATA = /*__DATA__*/;
         if(open)h+='<div class="sol">'+t.solutionHtml+'</div>';
       }
       h+='</div>';
+    });
+    $app.innerHTML=h;
+  }
+
+  function renderPamyatki(){
+    $crumb.textContent='Памятки';
+    let h='<div class="section-head"><button class="back" data-a="home">← Назад</button><h1>Памятки по темам</h1></div>';
+    h+='<p class="sub">Краткий конспект ключевых знаний для быстрого освежения. Разверните нужную тему.</p>';
+    DATA.pamyatki.forEach(t=>{
+      h+='<details class="pam"><summary>'+esc(t.title)+'</summary><div class="pam-body">'+t.html+'</div></details>';
     });
     $app.innerHTML=h;
   }
@@ -270,6 +300,7 @@ const DATA = /*__DATA__*/;
   function render(){
     if(view.name==='read')renderRead(view.id);
     else if(view.name==='tasks')renderTasks();
+    else if(view.name==='pamyatki')renderPamyatki();
     else if(view.name==='review')renderReview();
     else renderHome();
   }
@@ -295,6 +326,7 @@ const DATA = /*__DATA__*/;
     if(a==='home'){go('home');}
     else if(a==='read'){go('read',{id:el.getAttribute('data-id')});}
     else if(a==='tasks'){go('tasks');}
+    else if(a==='pamyatki'){go('pamyatki');}
     else if(a==='review'){startReview(el.getAttribute('data-deck'));}
     else if(a==='reveal'){review.revealed=true;render();}
     else if(a==='know'){

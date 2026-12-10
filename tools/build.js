@@ -114,13 +114,29 @@ function parseTasks() {
   return tasks;
 }
 
+// --- памятки из 05 (краткий конспект по темам) ---
+function parsePamyatki() {
+  const src = readMd('05-pamyatki.md');
+  const parts = src.split(/^##\s+/m);
+  const topics = [];
+  for (let i = 1; i < parts.length; i++) {
+    const chunk = parts[i];
+    const nl = chunk.indexOf('\n');
+    const title = (nl === -1 ? chunk : chunk.slice(0, nl)).trim();
+    const body = nl === -1 ? '' : chunk.slice(nl + 1);
+    topics.push({ id: 'pam-' + i, title, html: marked.parse(body).trim() });
+  }
+  return topics;
+}
+
 // --- сборка ---
 function main() {
   const sections = buildSections();
   const { cards, blitz, blocks } = parseCards();
   const tasks = parseTasks();
+  const pamyatki = parsePamyatki();
 
-  const DATA = { sections, cards, blitz, blocks, tasks };
+  const DATA = { sections, cards, blitz, blocks, tasks, pamyatki };
   // Экранируем '<' как \u003c, чтобы literal '</script>' внутри JSON не закрыл <script>.
   const json = JSON.stringify(DATA).replace(/</g, '\\u003c');
 
@@ -138,6 +154,7 @@ function main() {
   console.log('  карточек (A/B/C):', cards.length);
   console.log('  блиц-пар:', blitz.length);
   console.log('  заданий:', tasks.length);
+  console.log('  памяток (тем):', pamyatki.length);
   console.log('  размер index.html:', (out.length / 1024).toFixed(1), 'КБ');
   console.log('  ->', OUT);
 }
