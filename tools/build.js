@@ -39,13 +39,12 @@ function withHeadingIds(html) {
   return { html: out, toc };
 }
 
-// --- секции для чтения (01, 02, 03, istochniki) ---
+// --- секции для чтения (01, 02, 06) ---
 function buildSections() {
   const files = [
     { id: '01', title: 'Теория тестирования', file: '01-teoriya-testirovaniya.md' },
     { id: '02', title: 'Автоматизация на Java', file: '02-avtomatizaciya-na-java.md' },
-    { id: '03', title: 'Вопросы на собеседованиях', file: '03-voprosy-sobesedovaniya.md' },
-    { id: 'istochniki', title: 'Источники', file: 'istochniki.md' },
+    { id: '06', title: 'Java Core', file: '06-java-core.md' },
   ];
   return files.map(f => {
     const { html, toc } = withHeadingIds(marked.parse(readMd(f.file)));
@@ -53,7 +52,7 @@ function buildSections() {
   });
 }
 
-// --- флешкарточки из 03 (блоки A/B/C + блиц D) ---
+// --- флешкарточки из 03 (блоки A/B/C/E + блиц D) ---
 function parseCards() {
   const lines = readMd('03-voprosy-sobesedovaniya.md').split(/\r?\n/);
   const cards = [];
@@ -61,12 +60,12 @@ function parseCards() {
   let block = null, blockTitle = null, cur = null;
 
   for (const ln of lines) {
-    const blockM = ln.match(/^## Блок ([A-D])\.\s*(.+)$/);
+    const blockM = ln.match(/^## Блок ([A-E])\.\s*(.+)$/);
     if (blockM) { block = blockM[1]; blockTitle = blockM[2].trim(); cur = null; continue; }
     if (/^## /.test(ln) && !blockM) { block = null; cur = null; continue; }
 
-    const cardM = ln.match(/^### ([A-D]\d+)\.\s*(.+)$/);
-    if (cardM && /^[ABC]/.test(cardM[1])) {
+    const cardM = ln.match(/^### ([A-E]\d+)\.\s*(.+)$/);
+    if (cardM && /^[ABCE]/.test(cardM[1])) {
       cur = { id: cardM[1], block, blockTitle, q: cardM[2].trim(), answer: [] };
       cards.push(cur);
       continue;
@@ -83,6 +82,7 @@ function parseCards() {
     { id: 'A', title: 'Теория тестирования' },
     { id: 'B', title: 'Java-автоматизация' },
     { id: 'C', title: 'Поведенческие вопросы' },
+    { id: 'E', title: 'Java Core' },
     { id: 'D', title: 'Блиц-глоссарий' },
   ] };
 }
@@ -151,7 +151,7 @@ function main() {
 
   console.log('Сборка завершена.');
   console.log('  секций (чтение):', sections.length);
-  console.log('  карточек (A/B/C):', cards.length);
+  console.log('  карточек (A/B/C/E):', cards.length);
   console.log('  блиц-пар:', blitz.length);
   console.log('  заданий:', tasks.length);
   console.log('  памяток (тем):', pamyatki.length);

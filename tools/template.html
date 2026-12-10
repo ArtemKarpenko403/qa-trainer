@@ -48,6 +48,10 @@ h2{font-size:1.2rem; margin:22px 0 10px}
 .tile .t-sub{color:var(--mut); font-size:.85rem}
 .tile .badge{align-self:flex-start; font-size:.75rem; padding:2px 8px; border-radius:999px; background:var(--code-bg); color:var(--mut)}
 .tile.done{border-color:var(--ok)}
+.tabs{display:flex; gap:8px; margin-bottom:16px}
+.tab{flex:1; padding:10px 14px; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:10px; cursor:pointer; font-size:.95rem; min-height:44px}
+.tab:hover{border-color:var(--acc)}
+.tab.active{border-color:var(--acc); background:var(--acc); color:#fff}
 .statsbar{display:flex; flex-wrap:wrap; gap:10px; margin:0 0 20px}
 .stat{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-size:.9rem}
 .stat b{display:block; font-size:1.2rem; color:var(--acc)}
@@ -169,12 +173,11 @@ const DATA = /*__DATA__*/;
   let view={name:'home'};
   let review=null;
   let openSols={};
+  let interviewTab='cards';
 
   function cardById(id){return DATA.cards.find(c=>c.id===id);}
-  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function buildDeck(spec){
     if(spec==='errors')return trainer.errors.map(cardById).filter(Boolean).map(c=>({id:c.id,q:c.q,a:c.a}));
-    if(spec==='mix')return shuffle(DATA.cards.slice()).map(c=>({id:c.id,q:c.q,a:c.a}));
     if(spec==='D'||spec==='blitz')return DATA.blitz.map((b,i)=>({id:'blitz-'+i,q:b.term,a:b.def}));
     return DATA.cards.filter(c=>c.block===spec).map(c=>({id:c.id,q:c.q,a:c.a}));
   }
@@ -202,18 +205,8 @@ const DATA = /*__DATA__*/;
         +'<span class="t-sub">материал для чтения'+(done?' — изучено ✓':'')+'</span>'
         +'</button>';
     });
-    h+='</div><h2>Повторение (карточки)</h2><div class="grid" id="deckGrid">';
-    DATA.blocks.forEach(b=>{
-      if(b.id==='D')return; // блиц — отдельная плитка ниже
-      const n=DATA.cards.filter(c=>c.block===b.id).length;
-      h+='<button class="tile" data-a="review" data-deck="'+b.id+'" data-search="'+esc(b.title.toLowerCase())+'">'
-        +'<span class="t-title">Блок '+b.id+'. '+esc(b.title)+'</span>'
-        +'<span class="t-sub">'+n+' карточек</span><span class="badge">флешкарточки</span></button>';
-    });
-    h+='<button class="tile" data-a="review" data-deck="mix" data-search="случайный микс"><span class="t-title">Случайный микс</span><span class="t-sub">все '+DATA.cards.length+' карточек вперемешку</span><span class="badge">режим</span></button>';
-    h+='<button class="tile" data-a="review" data-deck="blitz" data-search="блиц глоссарий"><span class="t-title">Блиц-глоссарий</span><span class="t-sub">'+DATA.blitz.length+' терминов</span><span class="badge">термин → определение</span></button>';
-    h+='<button class="tile" data-a="review" data-deck="errors" data-search="отработать ошибки"><span class="t-title">Отработать ошибки</span><span class="t-sub">'+errCount+' карточек из банка ошибок</span><span class="badge">'+(errCount?'повтор':'пусто')+'</span></button>';
-    h+='<button class="tile" data-a="tasks" data-search="задания собеседований"><span class="t-title">Задания из собеседований</span><span class="t-sub">'+DATA.tasks.length+' заданий с решениями</span><span class="badge">практика</span></button>';
+    h+='</div><h2>Собеседование</h2><div class="grid">';
+    h+='<button class="tile" data-a="interview" data-search="собеседование вопросы задачи карточки блиц ошибки"><span class="t-title">Собеседование</span><span class="t-sub">Вопросы (карточки) и задачи с решениями — '+DATA.cards.length+' карточек, '+DATA.tasks.length+' заданий</span><span class="badge">хаб</span></button>';
     h+='</div>';
     h+='<h2>Памятки</h2><div class="grid">';
     h+='<button class="tile" data-a="pamyatki" data-search="памятки краткий конспект шпаргалка освежить"><span class="t-title">Памятки по темам</span><span class="t-sub">Краткий конспект ключевых знаний — '+DATA.pamyatki.length+' тем для быстрого освежения</span><span class="badge">шпаргалка</span></button>';
@@ -238,19 +231,39 @@ const DATA = /*__DATA__*/;
     $app.innerHTML=h;
   }
 
-  function renderTasks(){
-    $crumb.textContent='Задания';
-    let h='<div class="section-head"><button class="back" data-a="home">← Назад</button><h1>Задания из собеседований</h1></div>';
-    h+='<p class="sub">Прочитайте условие, попробуйте решить сами, затем откройте решение.</p>';
-    DATA.tasks.forEach((t,i)=>{
-      h+='<div class="task"><h3>'+esc(t.title)+'</h3><div class="cond">'+t.conditionHtml+'</div>';
-      if(t.solutionHtml){
-        const open=!!openSols[i];
-        h+='<button class="solbtn" data-a="sol" data-i="'+i+'">'+(open?'Скрыть решение':'Показать решение')+'</button>';
-        if(open)h+='<div class="sol">'+t.solutionHtml+'</div>';
-      }
+  function renderInterview(){
+    $crumb.textContent='Собеседование';
+    let h='<div class="section-head"><button class="back" data-a="home">← Назад</button><h1>Собеседование</h1></div>';
+    h+='<div class="tabs">'
+      +'<button class="tab'+(interviewTab==='cards'?' active':'')+'" data-a="itab" data-tab="cards">Вопросы (карточки)</button>'
+      +'<button class="tab'+(interviewTab==='tasks'?' active':'')+'" data-a="itab" data-tab="tasks">Задачи</button>'
+      +'</div>';
+    if(interviewTab==='cards'){
+      h+='<p class="sub">Флешкарточки по блокам, блиц-глоссарий и отработка ошибок из банка.</p>';
+      h+='<div class="grid">';
+      DATA.blocks.forEach(b=>{
+        if(b.id==='D')return; // блиц — отдельная плитка ниже
+        const n=DATA.cards.filter(c=>c.block===b.id).length;
+        h+='<button class="tile" data-a="review" data-deck="'+b.id+'" data-search="'+esc(b.title.toLowerCase())+'">'
+          +'<span class="t-title">Блок '+b.id+'. '+esc(b.title)+'</span>'
+          +'<span class="t-sub">'+n+' карточек</span><span class="badge">флешкарточки</span></button>';
+      });
+      h+='<button class="tile" data-a="review" data-deck="blitz" data-search="блиц глоссарий"><span class="t-title">Блиц-глоссарий</span><span class="t-sub">'+DATA.blitz.length+' терминов</span><span class="badge">термин → определение</span></button>';
+      const errCount=trainer.errors.length;
+      h+='<button class="tile" data-a="review" data-deck="errors" data-search="отработать ошибки"><span class="t-title">Отработать ошибки</span><span class="t-sub">'+errCount+' карточек из банка ошибок</span><span class="badge">'+(errCount?'повтор':'пусто')+'</span></button>';
       h+='</div>';
-    });
+    } else {
+      h+='<p class="sub">Прочитайте условие, попробуйте решить сами, затем откройте решение.</p>';
+      DATA.tasks.forEach((t,i)=>{
+        h+='<div class="task"><h3>'+esc(t.title)+'</h3><div class="cond">'+t.conditionHtml+'</div>';
+        if(t.solutionHtml){
+          const open=!!openSols[i];
+          h+='<button class="solbtn" data-a="sol" data-i="'+i+'">'+(open?'Скрыть решение':'Показать решение')+'</button>';
+          if(open)h+='<div class="sol">'+t.solutionHtml+'</div>';
+        }
+        h+='</div>';
+      });
+    }
     $app.innerHTML=h;
   }
 
@@ -299,7 +312,7 @@ const DATA = /*__DATA__*/;
 
   function render(){
     if(view.name==='read')renderRead(view.id);
-    else if(view.name==='tasks')renderTasks();
+    else if(view.name==='interview')renderInterview();
     else if(view.name==='pamyatki')renderPamyatki();
     else if(view.name==='review')renderReview();
     else renderHome();
@@ -314,7 +327,7 @@ const DATA = /*__DATA__*/;
       $app.innerHTML='<div class="section-head"><button class="back" data-a="home">← Назад</button><h1>Банк ошибок</h1></div><div class="empty">Ошибок нет — все карточки выучены. 🎉</div>';
       view={name:'empty'}; return;
     }
-    const titles={A:'Блок A. Теория',B:'Блок B. Java',C:'Блок C. Поведенческие',D:'Блиц',mix:'Случайный микс',errors:'Отработка ошибок',blitz:'Блиц-глоссарий'};
+    const titles={A:'Блок A. Теория',B:'Блок B. Java',C:'Блок C. Поведенческие',E:'Блок E. Java Core',D:'Блиц',errors:'Отработка ошибок',blitz:'Блиц-глоссарий'};
     review={deck,idx:0,revealed:false,title:titles[deckSpec]||deckSpec,deckSpec,fixedCount:0};
     view={name:'review'}; render();
   }
@@ -325,7 +338,8 @@ const DATA = /*__DATA__*/;
     const a=el.getAttribute('data-a');
     if(a==='home'){go('home');}
     else if(a==='read'){go('read',{id:el.getAttribute('data-id')});}
-    else if(a==='tasks'){go('tasks');}
+    else if(a==='interview'){interviewTab='cards';go('interview');}
+    else if(a==='itab'){interviewTab=el.getAttribute('data-tab');render();}
     else if(a==='pamyatki'){go('pamyatki');}
     else if(a==='review'){startReview(el.getAttribute('data-deck'));}
     else if(a==='reveal'){review.revealed=true;render();}
@@ -343,8 +357,8 @@ const DATA = /*__DATA__*/;
       stats.wrong++; save('qaTrainer.v1',trainer); save('qaStats.v1',stats);
       review.idx++; review.revealed=false; render();
     }
-    else if(a==='restart'){startReview(review.deckSpec||'mix');}
-    else if(a==='sol'){const i=el.getAttribute('data-i');openSols[i]=!openSols[i];renderTasks();}
+    else if(a==='restart'){startReview(review.deckSpec);}
+    else if(a==='sol'){const i=el.getAttribute('data-i');openSols[i]=!openSols[i];renderInterview();}
     else if(a==='markread'){
       const id=el.getAttribute('data-id');
       trainer.read[id]=!trainer.read[id]; save('qaTrainer.v1',trainer); renderRead(id);
